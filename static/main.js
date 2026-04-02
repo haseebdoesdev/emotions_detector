@@ -29,8 +29,9 @@ const EMOTION_COLORS = {
 const POSITIVE = new Set(["happy", "surprised"]);
 const NEGATIVE = new Set(["sad", "angry", "fear", "disgust"]);
 
-const PROFILE_MIN_MS = 30000;
-const ROLLING_WINDOW_MS = 30000;
+const PROFILE_WINDOW_SEC = 5;
+const PROFILE_MIN_MS = PROFILE_WINDOW_SEC * 1000;
+const ROLLING_WINDOW_MS = PROFILE_WINDOW_SEC * 1000;
 
 const CHART_TEXT = "#8a8a8a";
 const CHART_GRID = "rgba(255,255,255,0.05)";
@@ -222,7 +223,8 @@ function tickProfile() {
   pruneSamples(now);
 
   if (profileClockStart === null) {
-    if (webcamReady) profileStatus.textContent = "Stay in frame to begin the 30s profile timer.";
+    if (webcamReady)
+      profileStatus.textContent = `Stay in frame to begin the ${PROFILE_WINDOW_SEC}s profile timer.`;
     else profileStatus.textContent = "Start the camera and stay in frame.";
     profileLayout.hidden = true;
     profileMoodImg.hidden = true;
@@ -234,7 +236,7 @@ function tickProfile() {
   const elapsed = now - profileClockStart;
   if (elapsed < PROFILE_MIN_MS) {
     const secLeft = Math.max(1, Math.ceil((PROFILE_MIN_MS - elapsed) / 1000));
-    profileStatus.textContent = `Building profile · ${secLeft}s left (confidence-weighted average over a rolling 30s window once ready)`;
+    profileStatus.textContent = `Building profile · ${secLeft}s left (confidence-weighted average over a rolling ${PROFILE_WINDOW_SEC}s window once ready)`;
     profileLayout.hidden = true;
     profileMoodImg.hidden = true;
     profileMoodImg.removeAttribute("src");
@@ -245,7 +247,7 @@ function tickProfile() {
 
   if (samples.length === 0) {
     profileStatus.textContent =
-      "Emotion profile: no face samples in the last 30s · stay in frame to refresh.";
+      `Emotion profile: no face samples in the last ${PROFILE_WINDOW_SEC}s · stay in frame to refresh.`;
     profileLayout.hidden = true;
     profileMoodImg.hidden = true;
     profileMoodImg.removeAttribute("src");
@@ -261,7 +263,7 @@ function tickProfile() {
   }
 
   profileLayout.hidden = false;
-  profileStatus.textContent = "Confidence-weighted average · rolling last 30s of detections";
+  profileStatus.textContent = `Confidence-weighted average · rolling last ${PROFILE_WINDOW_SEC}s of detections`;
   renderProfileBars(avg);
 
   const dom = dominantLabel(avg);
