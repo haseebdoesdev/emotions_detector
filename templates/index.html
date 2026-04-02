@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emotion Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div id="webcamFlashDock" class="webcam-flash-dock" aria-hidden="true">
+      <img id="profileFlashImg" class="webcam-flash-img" alt="" hidden decoding="async" />
+    </div>
+    <main class="container">
+      <header class="masthead">
+        <h1 class="title">Emotion Detector</h1>
+        <p class="tagline">Webcam · real-time</p>
+      </header>
+
+      <section class="panel panel--video">
+        <div class="camera-controls">
+          <button id="startCameraBtn" type="button" class="btn-primary">Start camera</button>
+          <span id="cameraStatus" class="camera-status">Camera not started</span>
+        </div>
+        <div class="video-frame">
+          <video id="webcam" autoplay playsinline muted></video>
+        </div>
+        <canvas id="captureCanvas" width="480" height="360" hidden></canvas>
+      </section>
+
+      <section class="status-grid">
+        <div class="status-card status-card--emotion">
+          <h2 class="card-label">Current emotion</h2>
+          <p id="emotionLabel" class="emotion-value">—</p>
+        </div>
+        <div class="status-card">
+          <h2 class="card-label">Confidence</h2>
+          <p id="emotionConfidence" class="mono-value">—</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Scores · this frame</h2>
+        <p class="backend-hint" id="backendHint"></p>
+        <ul id="allScores" class="score-list"></ul>
+      </section>
+
+      <section
+        class="panel profile-panel"
+        id="profilePanel"
+        data-positive-url="{{ url_for('serve_media', filename='positive_emotions.png') }}"
+        data-negative-url="{{ url_for('serve_media', filename='negetive_emotions.png') }}"
+      >
+        <h2 class="panel-title">Emotion profile</h2>
+        <p class="profile-status" id="profileStatus">Start the camera and stay in frame.</p>
+        <div class="profile-layout" id="profileLayout" hidden>
+          <ul id="profileBars" class="profile-bars" aria-label="Weighted average emotion scores"></ul>
+          <div class="profile-media-wrap" id="profileMediaWrap">
+            <img id="profileMoodImg" class="profile-mood-img" alt="" width="200" height="200" hidden decoding="async" />
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel--chart">
+        <h2 class="panel-title">Trend · recent frames</h2>
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+  </body>
+</html>
